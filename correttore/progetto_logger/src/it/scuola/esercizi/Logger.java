@@ -18,9 +18,11 @@ class Azione {
     }
 
     public Azione(Azione a) {
-        this.descrizione = a.descrizione;
-        this.i = a.i;
-        this.attenzione = a.attenzione;
+        if (a != null) {
+            this.descrizione = a.descrizione;
+            this.i = a.i;
+            this.attenzione = a.attenzione;
+        }
     }
 
     public String getDescrizione() {
@@ -55,8 +57,8 @@ class Azione {
 
 public class Logger {
     private final int maxAzioni;
-    Azione[] azioni;
-    int azioniAttuali;
+    private Azione[] azioni;
+    private int azioniAttuali;
 
     public Logger(int maxAzioni) {
         this.maxAzioni = maxAzioni;
