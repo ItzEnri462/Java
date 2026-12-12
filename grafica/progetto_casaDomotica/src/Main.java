@@ -1,5 +1,10 @@
 import graphics.Color;
 import graphics.Picture;
+
+import java.io.BufferedInputStream;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.Scanner;
 
 public class Main {
@@ -38,26 +43,57 @@ public class Main {
         System.out.println(messaggio);
         return s.nextLine().trim();
     }
+//
+//    private static SistemaDomotico creaSistemaDefault() {
+//        SistemaDomotico sDef = new SistemaDomotico(15);
+//
+//        aggiungiLampadinaDefault(sDef, "soggiorno", 410, 145, 35);
+//        aggiungiLampadinaDefault(sDef, "tavolo", 410, 225, 30);
+//        aggiungiLampadinaDefault(sDef, "cucina", 365, 290, 28);
+//
+//        aggiungiLampadinaDefault(sDef, "camera_sx_alto", 115, 235, 35);
+//        aggiungiLampadinaDefault(sDef, "bagno_sx", 225, 205, 18);
+//        aggiungiLampadinaDefault(sDef, "studio_sx", 125, 425, 25);
+//        aggiungiLampadinaDefault(sDef, "camera_sx_basso", 130, 555, 35);
+//
+//        aggiungiLampadinaDefault(sDef, "bagno_centrale", 335, 465, 22);
+//        aggiungiLampadinaDefault(sDef, "ingresso", 475, 465, 28);
+//
+//        aggiungiLampadinaDefault(sDef, "stanza_dx_alto", 565, 250, 24);
+//        aggiungiLampadinaDefault(sDef, "salottino_dx", 695, 260, 32);
+//        aggiungiLampadinaDefault(sDef, "garage", 645, 520, 40);
+//
+//        return sDef;
+//    }
 
-    private static SistemaDomotico creaSistemaDefault() {
-        SistemaDomotico sDef = new SistemaDomotico(15);
-
-        aggiungiLampadinaDefault(sDef, "soggiorno", 410, 145, 35);
-        aggiungiLampadinaDefault(sDef, "tavolo", 410, 225, 30);
-        aggiungiLampadinaDefault(sDef, "cucina", 365, 290, 28);
-
-        aggiungiLampadinaDefault(sDef, "camera_sx_alto", 115, 235, 35);
-        aggiungiLampadinaDefault(sDef, "bagno_sx", 225, 205, 18);
-        aggiungiLampadinaDefault(sDef, "studio_sx", 125, 425, 25);
-        aggiungiLampadinaDefault(sDef, "camera_sx_basso", 130, 555, 35);
-
-        aggiungiLampadinaDefault(sDef, "bagno_centrale", 335, 465, 22);
-        aggiungiLampadinaDefault(sDef, "ingresso", 475, 465, 28);
-
-        aggiungiLampadinaDefault(sDef, "stanza_dx_alto", 565, 250, 24);
-        aggiungiLampadinaDefault(sDef, "salottino_dx", 695, 260, 32);
-        aggiungiLampadinaDefault(sDef, "garage", 645, 520, 40);
-
+    private static SistemaDomotico creaSistemaDefault() throws IOException {
+        FileReader fr = new FileReader("images/coordinateLampadine.txt");
+        BufferedReader br = new BufferedReader(fr);
+        String riga;
+        SistemaDomotico sDef = new SistemaDomotico();
+        while ((riga = br.readLine()) != null ) {
+            boolean isAggiunta = false;
+            while (!isAggiunta) {
+                String nome = "";
+                int x = 0;
+                int y = 0;
+                int p = 0;
+                if (riga.startsWith("#")) {
+                    nome = riga.substring(1);
+                } else if (riga.startsWith("X")) {
+                    String stringax = riga.substring(1);
+                    x = Integer.parseInt(stringax);
+                } else if (riga.startsWith("Y")) {
+                    String stringay = riga.substring(1);
+                    y = Integer.parseInt(stringay);
+                } else if (riga.startsWith("P")) {
+                    String stringap = riga.substring(1);
+                    p = Integer.parseInt(stringap);
+                } else {
+                    aggiungiLampadinaDefault(sDef, nome, x, y, p);
+                }
+            }
+        }
         return sDef;
     }
 
