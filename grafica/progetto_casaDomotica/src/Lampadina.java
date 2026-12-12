@@ -2,6 +2,9 @@ import graphics.Color;
 import graphics.Ellipse;
 
 public class Lampadina {
+    private static final Color COLORE_DEFAULT = new Color(255, 239, 148);
+    private static final Color COLORE_SPENTA = Color.DARK_GRAY;
+
     private int potenza;
     private Color colore;
     private int intensita;
@@ -10,53 +13,55 @@ public class Lampadina {
     private int x;
     private int y;
     private int raggio;
+    private Ellipse figura;
+    private boolean visibile;
 
-    public Lampadina(int potenza){
-        this.potenza = potenza;
-        if (this.potenza < 1 || this.potenza > 100) {
-            this.potenza = 10;
-        }
-        this.colore = new Color(255, 239, 148);
+    private void inizializzaBase(String nome, int potenza, int x, int y) {
+        this.nome = (nome != null) ? nome.trim() : "";
+        this.potenza = limita(potenza, 1, 100);
+        this.colore = COLORE_DEFAULT;
         this.intensita = 100;
         this.accesa = false;
-        this.nome = "";
-        this.raggio = this.potenza * 2;
-    }
-
-    public Lampadina(int potenza, int x, int y){
-        this.potenza = potenza;
-        if (this.potenza < 1 || this.potenza > 100) {
-            this.potenza = 10;
-        }
-        this.colore = new Color(255, 239, 148);
-        this.intensita = 100;
-        this.accesa = false;
-        this.nome = "";
         this.x = x;
         this.y = y;
         this.raggio = this.potenza * 2;
+        this.visibile = false;
     }
 
-    public Lampadina(String nome, int x, int y){
-        this.potenza = 35;
-        this.colore = new Color(255, 239, 148);
-        this.intensita = 100;
-        this.accesa = false;
-        this.nome = nome;
-        this.x = x;
-        this.y = y;
-        this.raggio = this.potenza * 2;
+    public Lampadina(int potenza) {
+        int p = (potenza < 1 || potenza > 100) ? 10 : potenza;
+        inizializzaBase("", p, 0, 0);
+    }
+
+    public Lampadina(int potenza, int x, int y) {
+        int p = (potenza < 1 || potenza > 100) ? 10 : potenza;
+        inizializzaBase("", p, x, y);
+    }
+
+    public Lampadina(String nome, int x, int y) {
+        inizializzaBase(nome, 35, x, y);
     }
 
     public Lampadina(Lampadina l) {
+        if (l == null) {
+            inizializzaBase("", 35, 0, 0);
+            return;
+        }
         this.potenza = l.potenza;
         this.colore = l.colore;
         this.intensita = l.intensita;
         this.accesa = l.accesa;
         this.nome = l.nome;
-        this.raggio = l.raggio;
         this.x = l.x;
         this.y = l.y;
+        this.raggio = l.raggio;
+        this.visibile = false;
+    }
+
+    private int limita(int valore, int min, int max) {
+        if (valore < min) return min;
+        if (valore > max) return max;
+        return valore;
     }
 
     public String getNome() {
@@ -71,58 +76,116 @@ public class Lampadina {
         return this.intensita;
     }
 
-
-    public void accendi(){
-        this.accesa = true;
+    public boolean isAccesa() {
+        return this.accesa;
     }
 
-    public void aumentaLuminosita(){
-        this.intensita +=10;
-        if (this.intensita > 100){
-            this.intensita = 100;
-        }
+    public boolean isVisibile() {
+        return this.visibile;
     }
 
     public int getX() {
-        return x;
+        return this.x;
     }
 
     public int getY() {
-        return y;
+        return this.y;
     }
 
     public Color getColore() {
-        return colore;
+        return this.colore;
+    }
+
+    public void accendi() {
+        this.accesa = true;
+        if (this.colore == COLORE_SPENTA) {
+            this.colore = COLORE_DEFAULT;
+        }
+        aggiornaGrafica();
+    }
+
+    public void spegni() {
+        this.accesa = false;
+        aggiornaGrafica();
+    }
+
+    public void aumentaLuminosita() {
+        this.intensita = limita(this.intensita + 10, 1, 100);
+        aggiornaGrafica();
+    }
+
+    public void impostaPotenza(int nuovaPotenza) {
+        boolean eraVisibile = this.visibile;
+        this.potenza = limita(nuovaPotenza, 1, 100);
+        this.raggio = this.potenza * 2;
+        if (this.figura != null) {
+            nascondi();
+            this.figura = new Ellipse(this.x, this.y, this.raggio, this.raggio);
+            if (eraVisibile) {
+                mostra();
+            }
+        }
     }
 
     public void aumentaPotenza(int valore) {
-        if (valore > 100 )
-            this.potenza = 100;
-        else if (valore < 1)
-            this.potenza = 1;
+        impostaPotenza(valore);
     }
 
     public void cambiaColore(Color c) {
-    this.colore = colore;
+        if (c != null) {
+            this.colore = c;
+            aggiornaGrafica();
+        }
     }
 
     public Ellipse disegna() {
-        return new Ellipse(x, y, raggio, raggio);
+        mostra();
+        return this.figura;
+    }
 
+    public void mostra() {
+        if (this.figura == null) {
+            this.figura = new Ellipse(this.x, this.y, this.raggio, this.raggio);
+        }
+        this.visibile = true;
+        aggiornaGrafica();
+    }
+
+    public void nascondi() {
+        if (this.figura != null && this.visibile) {
+            this.figura.grow(-raggio, -raggio);
+        }
+        this.visibile = false;
     }
 
     public void nascondi(Ellipse e) {
-        e.grow(-raggio, -raggio);
+        if (e != null) {
+            e.grow(-raggio, -raggio);
+        }
+        if (this.figura == e) {
+            this.visibile = false;
+        }
+    }
+
+    private void aggiornaGrafica() {
+        if (this.figura == null || !this.visibile) {
+            return;
+        }
+        this.figura.setColor(this.accesa ? this.colore : COLORE_SPENTA);
+        this.figura.draw();
+        this.figura.fill();
     }
 
     @Override
     public String toString() {
         return "Lampadina{" +
-                "potenza=" + potenza +
-                ", colore='" + colore + '\'' +
-                ", intensita=" + intensita +
-                ", accesa=" + accesa +
-                ", nome='" + nome + '\'' +
+                "nome='" + nome + '\'' +
+                ", potenza=" + potenza + "W" +
+                ", intensita=" + intensita + "%" +
+                ", accesa=" + (accesa ? "SI" : "NO") +
+                ", visibile=" + (visibile ? "SI" : "NO") +
+                ", posizione=(" + x + ", " + y + ")" +
+                ", colore=" + colore +
                 '}';
     }
 }

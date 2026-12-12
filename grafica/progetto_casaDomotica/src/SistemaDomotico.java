@@ -4,59 +4,69 @@ import graphics.Ellipse;
 public class SistemaDomotico {
     private final int max;
     private int lampadineAttuali;
-    private Lampadina[] lampadine;
-    private Ellipse[] disegni;
+    private final Lampadina[] lampadine;
+    private final Ellipse[] disegni;
 
     public SistemaDomotico() {
-        max = 100;
-        lampadine = new Lampadina[max];
-        lampadineAttuali = 0;
-        disegni = new Ellipse[max];
+        this(100);
     }
 
     public SistemaDomotico(int n) {
-        if (n < 1)
+        if (n < 1) {
             n = 100;
-        max = n;
-        lampadine = new Lampadina[max];
-        lampadineAttuali = 0;
-        disegni = new Ellipse[max];
+        }
+        this.max = n;
+        this.lampadine = new Lampadina[this.max];
+        this.lampadineAttuali = 0;
+        this.disegni = new Ellipse[this.max];
+    }
+
+    private String normalizza(String testo) {
+        return (testo == null) ? "" : testo.trim().toLowerCase();
+    }
+
+    private int indiceDi(String nome) {
+        String target = normalizza(nome);
+        for (int i = 0; i < lampadineAttuali; i++) {
+            if (lampadine[i] != null && normalizza(lampadine[i].getNome()).equals(target)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public boolean add(Lampadina l) {
-        if (lampadineAttuali >= max)
+        if (l == null || lampadineAttuali >= max) {
             return false;
-        for (int i = 0; i < lampadineAttuali; i++) {
-            if (lampadine[i].getNome().equals( l.getNome())) {
-                return false;
-            }
+        }
+        if (indiceDi(l.getNome()) != -1) {
+            return false;
         }
         lampadine[lampadineAttuali] = l;
+        disegni[lampadineAttuali] = null;
         lampadineAttuali++;
         return true;
     }
 
     public Lampadina cerca(String nome) {
-        for (int i = 0; i < lampadineAttuali; i++) {
-            if (lampadine[i].getNome().equals(nome)) {
-                return lampadine[i];
-            }
-        }
-        return null;
+        int idx = indiceDi(nome);
+        return (idx != -1) ? lampadine[idx] : null;
     }
 
     public boolean rimuovi(String nome) {
-        for (int i = 0; i < lampadineAttuali; i++) {
-            if (lampadine[i] != null && lampadine[i].getNome().equals(nome)) {
-                for (int j = i; j < lampadineAttuali - 1; j++) {
-                    lampadine[j] = lampadine[j + 1];
-                }
-                lampadine[lampadineAttuali - 1] = null;
-                lampadineAttuali--;
-                return true;
-            }
+        int idx = indiceDi(nome);
+        if (idx == -1) {
+            return false;
         }
-        return false;
+        lampadine[idx].nascondi();
+        for (int j = idx; j < lampadineAttuali - 1; j++) {
+            lampadine[j] = lampadine[j + 1];
+            disegni[j] = disegni[j + 1];
+        }
+        lampadine[lampadineAttuali - 1] = null;
+        disegni[lampadineAttuali - 1] = null;
+        lampadineAttuali--;
+        return true;
     }
 
     public int getQuanteLampadine() {
@@ -66,76 +76,115 @@ public class SistemaDomotico {
     public double getPotenzaAttuale() {
         double potenzaTot = 0;
         for (int i = 0; i < lampadineAttuali; i++) {
-            potenzaTot += lampadine[i].getPotenza() * (lampadine[i].getIntensita() / 100.0);
+            if (lampadine[i] != null && lampadine[i].isAccesa()) {
+                potenzaTot += lampadine[i].getPotenza() * (lampadine[i].getIntensita() / 100.0);
+            }
         }
         return potenzaTot;
     }
 
     public void disegnaLampadina() {
-        disegni[lampadineAttuali] = lampadine[lampadineAttuali].disegna();
+        if (lampadineAttuali > 0) {
+            int ultimo = lampadineAttuali - 1;
+            disegni[ultimo] = lampadine[ultimo].disegna();
+        }
     }
 
     public void disegnaLampadina(String nome) {
-        nome = nome.toLowerCase();
-        for (int i = 0; i < lampadineAttuali; i++) {
-            if (lampadine[i].getNome().toLowerCase().equals(nome)) {
-                lampadine[i].disegna();
-            }
-        }
-
-    }
-
-    private void nascondiLampadina(String nome) {
-        nome = nome.toLowerCase();
-        for (int i = 0; i < lampadineAttuali; i++) {
-            if (lampadine[i].getNome().toLowerCase().equals(nome)) {
-                lampadine[i].nascondi(disegni[i]);
-            }
+        int idx = indiceDi(nome);
+        if (idx != -1) {
+            disegni[idx] = lampadine[idx].disegna();
         }
     }
 
-    public void togliLampadina(String nome) {
-        this.nascondiLampadina(nome);
-        this.rimuovi(nome);
-    }
-
-    public void aumentaPotLampadina(int valore, String nome) {
-        nome = nome.toLowerCase();
-        for (int i = 0; i < lampadineAttuali; i++) {
-            if (nome.equals(lampadine[i].getNome().toLowerCase())) {
-                lampadine[i].aumentaPotenza(valore);
-            }
+    public void nascondiLampadina(String nome) {
+        int idx = indiceDi(nome);
+        if (idx != -1) {
+            lampadine[idx].nascondi();
         }
     }
 
-    public void aumentaLumLampadina(String nome) {
-        nome = nome.toLowerCase();
-        for (int i = 0; i < lampadineAttuali; i++) {
-            if (nome.equals(lampadine[i].getNome().toLowerCase())) {
-                lampadine[i].aumentaLuminosita();
-            }
+    public boolean togliLampadina(String nome) {
+        return this.rimuovi(nome);
+    }
+
+    public boolean aumentaPotLampadina(int valore, String nome) {
+        int idx = indiceDi(nome);
+        if (idx == -1) {
+            return false;
+        }
+        lampadine[idx].aumentaPotenza(valore);
+        return true;
+    }
+
+    public boolean aumentaLumLampadina(String nome) {
+        int idx = indiceDi(nome);
+        if (idx == -1) {
+            return false;
+        }
+        lampadine[idx].aumentaLuminosita();
+        return true;
+    }
+
+    public boolean cambiaColoreLampadina(String nome, Color colore) {
+        int idx = indiceDi(nome);
+        if (idx == -1) {
+            return false;
+        }
+        lampadine[idx].cambiaColore(colore);
+        return true;
+    }
+
+    public boolean accendiLampadina(String nome) {
+        int idx = indiceDi(nome);
+        if (idx == -1) {
+            return false;
+        }
+        lampadine[idx].accendi();
+        return true;
+    }
+
+    public boolean spegniLampadina(String nome) {
+        int idx = indiceDi(nome);
+        if (idx == -1) {
+            return false;
+        }
+        lampadine[idx].spegni();
+        return true;
+    }
+
+    public void accendiMultiple(String elencoNomi) {
+        for (String singolo : elencoNomi.split(",")) {
+            accendiLampadina(singolo);
         }
     }
 
-    public void cambiaColoreLampadina(String nome, Color colore) {
-        for (int i = 0; i < lampadineAttuali; i++) {
-            if (nome.equals(lampadine[i].getNome().toLowerCase())) {
-                lampadine[i].cambiaColore(colore);
-            }
+    public void spegniMultiple(String elencoNomi) {
+        for (String singolo : elencoNomi.split(",")) {
+            spegniLampadina(singolo);
         }
     }
 
-    public void accendiLampadina(String nome) {
-        for (int i = 0; i < lampadineAttuali; i++) {
-            if (nome.equals(lampadine[i].getNome().toLowerCase())) {
-                lampadine[i].cambiaColore(Color.YELLOW);
-                lampadine[i].accendi();
-            }
+    public void nascondiMultiple(String elencoNomi) {
+        for (String singolo : elencoNomi.split(",")) {
+            nascondiLampadina(singolo);
         }
     }
 
-    public void spegniLampadina(String nome) {
-        this.cambiaColoreLampadina(nome, Color.DARK_GRAY);
+    public void mostraMultiple(String elencoNomi) {
+        for (String singolo : elencoNomi.split(",")) {
+            disegnaLampadina(singolo);
+        }
+    }
+
+    public void impostaVisibilitaSistema(boolean mostra) {
+        for (int i = 0; i < lampadineAttuali; i++) {
+            if (mostra) {
+                disegni[i] = lampadine[i].disegna();
+            } else {
+                lampadine[i].nascondi();
+            }
+        }
     }
 
     @Override
