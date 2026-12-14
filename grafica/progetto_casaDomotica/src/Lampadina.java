@@ -210,3 +210,4 @@ public class Lampadina {
                 ", colore=" + colore +
                 '}';
     }
+}
