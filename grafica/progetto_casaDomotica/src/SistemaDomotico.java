@@ -22,9 +22,11 @@ public class SistemaDomotico {
     }
 
     private String normalizza(String testo) {
-        return (testo == null) ? "" : testo.trim().toLowerCase();
+        if (testo == null) {
+            return "";
+        }
+        return testo.trim().toLowerCase();
     }
-
     private int indiceDi(String nome) {
         String target = normalizza(nome);
         for (int i = 0; i < lampadineAttuali; i++) {
@@ -50,7 +52,10 @@ public class SistemaDomotico {
 
     public Lampadina cerca(String nome) {
         int idx = indiceDi(nome);
-        return (idx != -1) ? lampadine[idx] : null;
+        if (idx != -1) {
+            return lampadine[idx];
+        }
+        return null;
     }
 
     public boolean rimuovi(String nome) {

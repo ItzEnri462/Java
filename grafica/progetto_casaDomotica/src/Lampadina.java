@@ -17,7 +17,11 @@ public class Lampadina {
     private boolean visibile;
 
     private void inizializzaBase(String nome, int potenza, int x, int y) {
-        this.nome = (nome != null) ? nome.trim() : "";
+        if (nome != null) {
+            this.nome = nome.trim();
+        } else {
+            this.nome = "";
+        }
         this.potenza = limita(potenza, 1, 100);
         this.colore = COLORE_DEFAULT;
         this.intensita = 100;
@@ -29,12 +33,18 @@ public class Lampadina {
     }
 
     public Lampadina(int potenza) {
-        int p = (potenza < 1 || potenza > 100) ? 10 : potenza;
+        int p = potenza;
+        if (potenza < 1 || potenza > 100) {
+            p = 10;
+        }
         inizializzaBase("", p, 0, 0);
     }
 
     public Lampadina(int potenza, int x, int y) {
-        int p = (potenza < 1 || potenza > 100) ? 10 : potenza;
+        int p = potenza;
+        if (potenza < 1 || potenza > 100) {
+            p = 10;
+        }
         inizializzaBase("", p, x, y);
     }
 
@@ -171,21 +181,32 @@ public class Lampadina {
         if (this.figura == null || !this.visibile) {
             return;
         }
-        this.figura.setColor(this.accesa ? this.colore : COLORE_SPENTA);
+        if (this.accesa) {
+            this.figura.setColor(this.colore);
+        } else {
+            this.figura.setColor(COLORE_SPENTA);
+        }
         this.figura.draw();
         this.figura.fill();
     }
 
     @Override
     public String toString() {
+        String statoAccesa = "NO";
+        if (accesa) {
+            statoAccesa = "SI";
+        }
+        String statoVisibile = "NO";
+        if (visibile) {
+            statoVisibile = "SI";
+        }
         return "Lampadina{" +
                 "nome='" + nome + '\'' +
                 ", potenza=" + potenza + "W" +
                 ", intensita=" + intensita + "%" +
-                ", accesa=" + (accesa ? "SI" : "NO") +
-                ", visibile=" + (visibile ? "SI" : "NO") +
+                ", accesa=" + statoAccesa +
+                ", visibile=" + statoVisibile +
                 ", posizione=(" + x + ", " + y + ")" +
                 ", colore=" + colore +
                 '}';
     }
-}

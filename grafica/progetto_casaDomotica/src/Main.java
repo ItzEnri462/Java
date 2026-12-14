@@ -9,34 +9,11 @@ import java.util.Scanner;
 
 public class Main {
 
-    private static boolean IsInt(String testo) {
-        if (testo == null || testo.isEmpty()) {
-            return false;
-        }
-        int inizio = 0;
-        if (testo.charAt(0) == '-' || testo.charAt(0) == '+') {
-            if (testo.length() == 1) {
-                return false;
-            }
-            inizio = 1;
-        }
-        for (int i = inizio; i < testo.length(); i++) {
-            if (!Character.isDigit(testo.charAt(i))) {
-                return false;
-            }
-        }
-        return true;
-    }
 
     private static int leggiIntero(Scanner s, String messaggio) {
-        while (true) {
-            System.out.println(messaggio);
-            String riga = s.nextLine().trim();
-            if (IsInt(riga)) {
-                return Integer.parseInt(riga);
-            }
-            System.out.println("Inserisci un numero intero valido.");
-        }
+        System.out.println(messaggio);
+        String riga = s.nextLine();
+        return Integer.parseInt(riga);
     }
 
     private static String leggiTesto(Scanner s, String messaggio) {
@@ -71,29 +48,43 @@ public class Main {
         BufferedReader br = new BufferedReader(fr);
         String riga;
         SistemaDomotico sDef = new SistemaDomotico();
-        while ((riga = br.readLine()) != null ) {
-            boolean isAggiunta = false;
-            while (!isAggiunta) {
-                String nome = "";
-                int x = 0;
-                int y = 0;
-                int p = 0;
-                if (riga.startsWith("#")) {
-                    nome = riga.substring(1);
-                } else if (riga.startsWith("X")) {
-                    String stringax = riga.substring(1);
-                    x = Integer.parseInt(stringax);
-                } else if (riga.startsWith("Y")) {
-                    String stringay = riga.substring(1);
-                    y = Integer.parseInt(stringay);
-                } else if (riga.startsWith("P")) {
-                    String stringap = riga.substring(1);
-                    p = Integer.parseInt(stringap);
-                } else {
+        String nome = "";
+        int x = 0;
+        int y = 0;
+        int p = 35;
+        boolean isAggiunta = false;
+
+        while ((riga = br.readLine()) != null) {
+            if (riga.equals("-")) {
+                if (!isAggiunta && !nome.isEmpty()) {
                     aggiungiLampadinaDefault(sDef, nome, x, y, p);
+                    isAggiunta = true;
                 }
+                nome = "";
+                x = 0;
+                y = 0;
+                p = 35;
+                isAggiunta = false;
+            } else if (riga.startsWith("#")) {
+                nome = riga.substring(1);
+                isAggiunta = false;
+            } else if (riga.startsWith("X")) {
+                String stringax = riga.substring(1);
+                x = Integer.parseInt(stringax);
+            } else if (riga.startsWith("Y")) {
+                String stringaY = riga.substring(1);
+                y = Integer.parseInt(stringaY);
+            } else if (riga.startsWith("P")) {
+                String stringap = riga.substring(1);
+                p = Integer.parseInt(stringap);
             }
         }
+
+        if (!isAggiunta && !nome.isEmpty()) {
+            aggiungiLampadinaDefault(sDef, nome, x, y, p);
+        }
+
+        br.close();
         return sDef;
     }
 
@@ -147,7 +138,7 @@ public class Main {
         }
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException{
         Scanner s = new Scanner(System.in);
         Picture p = new Picture("images/Planimetria.jpg");
         p.draw();
