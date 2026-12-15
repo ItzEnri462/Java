@@ -6,6 +6,8 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.Scanner;
 
+//Progetto di Torri Angela, Viotti Giulia, Lucia Enrico
+
 public class Main {
 
     private static final String ELENCO_DEFAULT =
