@@ -133,8 +133,8 @@ public class Main {
             case 6:
                 return Color.BLUE;
             default:
-                System.out.println("Colore non valido, uso giallo vivo.");
-                return Color.YELLOW;
+                System.out.println("Colore non valido, rimarrà invariato.");
+                return new Color(255, 239, 148);
         }
     }
 
