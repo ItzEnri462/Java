@@ -1,7 +1,6 @@
 import graphics.Color;
 import graphics.Picture;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -9,6 +8,9 @@ import java.util.Scanner;
 
 public class Main {
 
+    private static final String ELENCO_DEFAULT =
+            "Soggiorno1, Soggiorno2, BagnoCamera, CabinaArmadio, Camera1, Camera2, " +
+                    "Garage, Entrata, Bagno, Sgabuzzino, Studio, Cameretta, CameraOspiti";
 
     private static int leggiIntero(Scanner s, String messaggio) {
         System.out.println(messaggio);
@@ -20,28 +22,15 @@ public class Main {
         System.out.println(messaggio);
         return s.nextLine().trim();
     }
-//
-//    private static SistemaDomotico creaSistemaDefault() {
-//        SistemaDomotico sDef = new SistemaDomotico(15);
-//
-//        aggiungiLampadinaDefault(sDef, "soggiorno", 410, 145, 35);
-//        aggiungiLampadinaDefault(sDef, "tavolo", 410, 225, 30);
-//        aggiungiLampadinaDefault(sDef, "cucina", 365, 290, 28);
-//
-//        aggiungiLampadinaDefault(sDef, "camera_sx_alto", 115, 235, 35);
-//        aggiungiLampadinaDefault(sDef, "bagno_sx", 225, 205, 18);
-//        aggiungiLampadinaDefault(sDef, "studio_sx", 125, 425, 25);
-//        aggiungiLampadinaDefault(sDef, "camera_sx_basso", 130, 555, 35);
-//
-//        aggiungiLampadinaDefault(sDef, "bagno_centrale", 335, 465, 22);
-//        aggiungiLampadinaDefault(sDef, "ingresso", 475, 465, 28);
-//
-//        aggiungiLampadinaDefault(sDef, "stanza_dx_alto", 565, 250, 24);
-//        aggiungiLampadinaDefault(sDef, "salottino_dx", 695, 260, 32);
-//        aggiungiLampadinaDefault(sDef, "garage", 645, 520, 40);
-//
-//        return sDef;
-//    }
+
+    private static void stampaRiferimentoSistema(SistemaDomotico target, SistemaDomotico sistemaDefault) {
+        if (target == sistemaDefault) {
+            System.out.println("Lampadine disponibili nel sistema di default:");
+            System.out.println("  " + ELENCO_DEFAULT);
+        } else if (target != null) {
+            System.out.println("Stai operando sul secondo sistema domotico (" + target.getQuanteLampadine() + " lampadine inserite).");
+        }
+    }
 
     private static SistemaDomotico creaSistemaDefault() throws IOException {
         FileReader fr = new FileReader("images/coordinateLampadine.txt");
@@ -95,30 +84,33 @@ public class Main {
     }
 
     private static SistemaDomotico scegliSistema(Scanner s, SistemaDomotico sistemaDefault, SistemaDomotico sistemaSecondario) {
-        int scelta = leggiIntero(s, "Digita 1 per il sistema domotico di default, 2 per quello secondario:");
+        System.out.println("\nSu quale impianto vuoi lavorare?");
+        System.out.println("  1 -> Sistema di default (stanze della planimetria)");
+        System.out.println("  2 -> Secondo sistema domotico (lampadine personalizzate)");
+        int scelta = leggiIntero(s, "Inserisci 1 o 2:");
         if (scelta == 1) {
             return sistemaDefault;
         }
         if (scelta == 2) {
             if (sistemaSecondario == null) {
-                System.out.println("Non hai ancora creato il sistema domotico secondario!");
+                System.out.println("Il secondo sistema domotico non esiste ancora: crealo prima con l'opzione 1.");
                 return null;
             }
             return sistemaSecondario;
         }
-        System.out.println("Scelta del sistema non valida.");
+        System.out.println("Scelta non valida: inserisci 1 oppure 2.");
         return null;
     }
 
     private static Color scegliColore(Scanner s) {
-        System.out.println("Scegli un colore:");
-        System.out.println("1. Giallo caldo (default)");
-        System.out.println("2. Giallo vivo");
-        System.out.println("3. Bianco/Ciano");
-        System.out.println("4. Rosso");
-        System.out.println("5. Verde");
-        System.out.println("6. Blu");
-        int c = leggiIntero(s, "Numero colore:");
+        System.out.println("\nSeleziona il colore della luce:");
+        System.out.println("  1. Giallo caldo (predefinito)");
+        System.out.println("  2. Giallo vivo");
+        System.out.println("  3. Bianco / Ciano");
+        System.out.println("  4. Rosso");
+        System.out.println("  5. Verde");
+        System.out.println("  6. Blu");
+        int c = leggiIntero(s, "Digita il numero del colore (1-6):");
         switch (c) {
             case 1:
                 return new Color(255, 239, 148);
@@ -133,12 +125,12 @@ public class Main {
             case 6:
                 return Color.BLUE;
             default:
-                System.out.println("Colore non valido, rimarrà invariato.");
+                System.out.println("Numero non valido: verrà impostato il giallo caldo predefinito.");
                 return new Color(255, 239, 148);
         }
     }
 
-    public static void main(String[] args) throws IOException{
+    public static void main(String[] args) throws IOException {
         Scanner s = new Scanner(System.in);
         Picture p = new Picture("images/Planimetria.jpg");
         p.draw();
@@ -148,50 +140,61 @@ public class Main {
         boolean defaultVisibile = false;
         int opzione;
 
-        do {
-            System.out.println("\nOpzioni disponibili:");
-            System.out.println("1. Aggiungi una lampadina al secondo sistema domotico");
-            System.out.println("2. Togli una lampadina");
-            System.out.println("3. Imposta/aumenta la potenza di una lampadina");
-            System.out.println("4. Aumenta la luminosità di una lampadina");
-            System.out.println("5. Cambia il colore di una lampadina");
-            System.out.println("6. Leggi le informazioni di una lampadina");
-            System.out.println("7. Accendi una o più lampadine");
-            System.out.println("8. Spegni una o più lampadine");
-            System.out.println("9. Nascondi una o più lampadine");
-            System.out.println("10. Mostra una o più lampadine");
-            System.out.println("11. Mostra o nascondi il sistema domotico di default");
-            System.out.println("0. Esci");
+        System.out.println("=== SIMULATORE IMPIANTO DOMOTICO ===");
+        System.out.println("Planimetria caricata. Il sistema di default è pronto (attualmente nascosto: usa l'opzione 11 per mostrarlo).");
 
-            opzione = leggiIntero(s, "Scegli un'opzione:");
+        do {
+            String statoDefault = "NASCOSTO";
+            if (defaultVisibile) {
+                statoDefault = "VISIBILE";
+            }
+            System.out.println("11. Mostra / nascondi l'intero sistema di default (stato attuale: " + statoDefault + ")");
+
+
+            System.out.println("\n--- MENU PRINCIPALE ---");
+            System.out.println("1.  Aggiungi una lampadina al secondo sistema, creandolo se è nuovo");
+            System.out.println("2.  Rimuovi una lampadina");
+            System.out.println("3.  Imposta potenza lampadina (1-100, cambia anche la dimensione)");
+            System.out.println("4.  Aumenta luminosità lampadina (+10, max 100)");
+            System.out.println("5.  Cambia colore lampadina");
+            System.out.println("6.  Mostra dettagli di una lampadina");
+            System.out.println("7.  Accendi una o più lampadine");
+            System.out.println("8.  Spegni una o più lampadine");
+            System.out.println("9.  Nascondi una o più lampadine dalla planimetria");
+            System.out.println("10. Mostra una o più lampadine sulla planimetria");
+            System.out.println("11. Mostra / nascondi l'intero sistema di default (stato attuale: " + statoDefault + ")");
+            System.out.println("0.  Esci dal programma");
+
+            opzione = leggiIntero(s, "Scegli un'opzione dal menu:");
 
             switch (opzione) {
                 case 1: {
                     if (sistema == null) {
-                        int nLampadine = leggiIntero(s, "Quante lampadine al massimo ci saranno nel secondo sistema?");
+                        int nLampadine = leggiIntero(s, "Secondo sistema non ancora inizializzato. Quante lampadine potrà contenere al massimo?");
                         sistema = new SistemaDomotico(nLampadine);
                     }
-                    int x = leggiIntero(s, "Inserisci la coordinata X della lampadina:");
-                    int y = leggiIntero(s, "Inserisci la coordinata Y della lampadina:");
-                    String n = leggiTesto(s, "Inserisci il nome della lampadina:");
+                    int x = leggiIntero(s, "Coordinata X sulla planimetria (es. 380):");
+                    int y = leggiIntero(s, "Coordinata Y sulla planimetria (es. 230):");
+                    String n = leggiTesto(s, "Nome univoco della nuova lampadina (es. Corridoio):");
 
                     Lampadina l = new Lampadina(n, x, y);
                     if (sistema.add(l)) {
                         sistema.disegnaLampadina();
-                        System.out.println("Lampadina aggiunta con successo.");
+                        System.out.println("Fatto: lampadina \"" + n + "\" aggiunta e disegnata.");
                     } else {
-                        System.out.println("Impossibile aggiungere la lampadina (limite raggiunto o nome duplicato).");
+                        System.out.println("Operazione annullata: capienza massima raggiunta oppure nome già esistente nel secondo sistema.");
                     }
                     break;
                 }
                 case 2: {
                     SistemaDomotico target = scegliSistema(s, sistemaDefault, sistema);
                     if (target != null) {
-                        String nome = leggiTesto(s, "Inserisci il nome della lampadina da rimuovere:");
+                        stampaRiferimentoSistema(target, sistemaDefault);
+                        String nome = leggiTesto(s, "Nome esatto della lampadina da rimuovere:");
                         if (target.togliLampadina(nome)) {
-                            System.out.println("Lampadina rimossa.");
+                            System.out.println("Fatto: lampadina \"" + nome + "\" rimossa.");
                         } else {
-                            System.out.println("Lampadina non trovata.");
+                            System.out.println("Nessuna lampadina trovata con il nome \"" + nome + "\".");
                         }
                     }
                     break;
@@ -199,12 +202,13 @@ public class Main {
                 case 3: {
                     SistemaDomotico target = scegliSistema(s, sistemaDefault, sistema);
                     if (target != null) {
-                        String nome = leggiTesto(s, "Inserisci il nome della lampadina:");
-                        int valore = leggiIntero(s, "Inserisci la potenza da impostare (1-100):");
+                        stampaRiferimentoSistema(target, sistemaDefault);
+                        String nome = leggiTesto(s, "Nome della lampadina di cui modificare la potenza:");
+                        int valore = leggiIntero(s, "Nuovo valore di potenza (da 1 a 100):");
                         if (target.aumentaPotLampadina(valore, nome)) {
-                            System.out.println("Potenza aggiornata.");
+                            System.out.println("Fatto: potenza di \"" + nome + "\" impostata a " + valore + ".");
                         } else {
-                            System.out.println("Lampadina non trovata.");
+                            System.out.println("Nessuna lampadina trovata con il nome \"" + nome + "\".");
                         }
                     }
                     break;
@@ -212,11 +216,12 @@ public class Main {
                 case 4: {
                     SistemaDomotico target = scegliSistema(s, sistemaDefault, sistema);
                     if (target != null) {
-                        String nome = leggiTesto(s, "Inserisci il nome della lampadina a cui aumentare la luminosità:");
+                        stampaRiferimentoSistema(target, sistemaDefault);
+                        String nome = leggiTesto(s, "Nome della lampadina di cui aumentare la luminosità:");
                         if (target.aumentaLumLampadina(nome)) {
-                            System.out.println("Hai aumentato la luminosità di 10 (max 100, min 1).");
+                            System.out.println("Fatto: luminosità di \"" + nome + "\" aumentata di 10 (range consentito 1-100).");
                         } else {
-                            System.out.println("Lampadina non trovata.");
+                            System.out.println("Nessuna lampadina trovata con il nome \"" + nome + "\".");
                         }
                     }
                     break;
@@ -224,12 +229,13 @@ public class Main {
                 case 5: {
                     SistemaDomotico target = scegliSistema(s, sistemaDefault, sistema);
                     if (target != null) {
-                        String nome = leggiTesto(s, "Inserisci il nome della lampadina:");
+                        stampaRiferimentoSistema(target, sistemaDefault);
+                        String nome = leggiTesto(s, "Nome della lampadina a cui cambiare colore:");
                         Color colore = scegliColore(s);
                         if (target.cambiaColoreLampadina(nome, colore)) {
-                            System.out.println("Colore aggiornato.");
+                            System.out.println("Fatto: colore di \"" + nome + "\" aggiornato.");
                         } else {
-                            System.out.println("Lampadina non trovata.");
+                            System.out.println("Nessuna lampadina trovata con il nome \"" + nome + "\".");
                         }
                     }
                     break;
@@ -237,12 +243,13 @@ public class Main {
                 case 6: {
                     SistemaDomotico target = scegliSistema(s, sistemaDefault, sistema);
                     if (target != null) {
-                        String nome = leggiTesto(s, "Inserisci il nome della lampadina di cui leggere le informazioni:");
+                        stampaRiferimentoSistema(target, sistemaDefault);
+                        String nome = leggiTesto(s, "Nome della lampadina di cui vuoi leggere stato e dettagli:");
                         Lampadina trovata = target.cerca(nome);
                         if (trovata != null) {
-                            System.out.println(trovata);
+                            System.out.println("Dettagli lampadina -> " + trovata);
                         } else {
-                            System.out.println("Lampadina non trovata.");
+                            System.out.println("Nessuna lampadina trovata con il nome \"" + nome + "\".");
                         }
                     }
                     break;
@@ -250,36 +257,40 @@ public class Main {
                 case 7: {
                     SistemaDomotico target = scegliSistema(s, sistemaDefault, sistema);
                     if (target != null) {
-                        String nomi = leggiTesto(s, "Inserisci il nome di una o più lampadine da accendere (separate da virgola):");
+                        stampaRiferimentoSistema(target, sistemaDefault);
+                        String nomi = leggiTesto(s, "Nome della lampadina (o più nomi separati da virgola, es. Camera1, Garage) da ACCENDERE:");
                         target.accendiMultiple(nomi);
-                        System.out.println("Operazione di accensione completata.");
+                        System.out.println("Comando eseguito: accensione inviata per [" + nomi + "].");
                     }
                     break;
                 }
                 case 8: {
                     SistemaDomotico target = scegliSistema(s, sistemaDefault, sistema);
                     if (target != null) {
-                        String nomi = leggiTesto(s, "Inserisci il nome di una o più lampadine da spegnere (separate da virgola):");
+                        stampaRiferimentoSistema(target, sistemaDefault);
+                        String nomi = leggiTesto(s, "Nome della lampadina (o più nomi separati da virgola, es. Camera1, Garage) da SPEGNERE:");
                         target.spegniMultiple(nomi);
-                        System.out.println("Operazione di spegnimento completata.");
+                        System.out.println("Comando eseguito: spegnimento inviato per [" + nomi + "].");
                     }
                     break;
                 }
                 case 9: {
                     SistemaDomotico target = scegliSistema(s, sistemaDefault, sistema);
                     if (target != null) {
-                        String nomi = leggiTesto(s, "Inserisci il nome di una o più lampadine da nascondere (separate da virgola):");
+                        stampaRiferimentoSistema(target, sistemaDefault);
+                        String nomi = leggiTesto(s, "Nome della lampadina (o più nomi separati da virgola) da NASCONDERE:");
                         target.nascondiMultiple(nomi);
-                        System.out.println("Operazione di nascondimento completata.");
+                        System.out.println("Comando eseguito: nascondimento inviato per [" + nomi + "].");
                     }
                     break;
                 }
                 case 10: {
                     SistemaDomotico target = scegliSistema(s, sistemaDefault, sistema);
                     if (target != null) {
-                        String nomi = leggiTesto(s, "Inserisci il nome di una o più lampadine da mostrare (separate da virgola):");
+                        stampaRiferimentoSistema(target, sistemaDefault);
+                        String nomi = leggiTesto(s, "Nome della lampadina (o più nomi separati da virgola) da MOSTRARE:");
                         target.mostraMultiple(nomi);
-                        System.out.println("Operazione di visualizzazione completata.");
+                        System.out.println("Comando eseguito: visualizzazione inviata per [" + nomi + "].");
                     }
                     break;
                 }
@@ -287,18 +298,17 @@ public class Main {
                     defaultVisibile = !defaultVisibile;
                     sistemaDefault.impostaVisibilitaSistema(defaultVisibile);
                     if (defaultVisibile) {
-                        System.out.println("Sistema domotico di default mostrato.");
+                        System.out.println("Sistema di default ora VISIBILE sulla planimetria.");
                     } else {
-                        System.out.println("Sistema domotico di default nascosto.");
+                        System.out.println("Sistema di default ora NASCOSTO dalla planimetria.");
                     }
                     break;
                 }
-
                 case 0:
-                    System.out.println("Uscita dal programma.");
+                    System.out.println("Chiusura del simulatore. A presto!");
                     break;
                 default:
-                    System.out.println("Scelta non valida.");
+                    System.out.println("Opzione non riconosciuta: digita un numero presente nel menu.");
                     break;
             }
         } while (opzione != 0);
